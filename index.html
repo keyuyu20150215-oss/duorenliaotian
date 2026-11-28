@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多人聊天室</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101827;
+ color:white;
+}
+header{
+ padding:20px;
+ background:#18243a;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header h2{margin:0;color:#70b7ff}
+.container{
+ max-width:850px;
+ margin:25px auto;
+ padding:15px;
+}
+.card{
+ background:#1c2940;
+ padding:20px;
+ border-radius:15px;
+ margin-bottom:18px;
+}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #53647e;
+ border-radius:9px;
+ background:#101827;
+ color:white;
+ margin:8px 0;
+ font-size:16px;
+}
+button{
+ padding:12px 18px;
+ border:0;
+ border-radius:9px;
+ background:#3288ed;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+button:hover{background:#1767c5}
+#chat{
+ display:none;
+}
+#messages{
+ height:300px;
+ overflow-y:auto;
+ background:#101827;
+ padding:12px;
+ border-radius:10px;
+ margin:15px 0;
+}
+.message{
+ background:#263b59;
+ padding:10px;
+ border-radius:10px;
+ margin:8px 0;
+ overflow-wrap:anywhere;
+}
+.small{color:#aabbd2;font-size:13px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+
+<header>
+<h2>💬 多人聊天室</h2>
+<span>聊天平台 v1</span>
+</header>
+
+<div class="container">
+
+<div class="card" id="login">
+<h2>歡迎加入聊天室！</h2>
+<p>請輸入你的聊天暱稱</p>
+<input id="nickname" placeholder="輸入暱稱">
+<button onclick="enterChat()">進入聊天室</button>
+</div>
+
+<div id="chat">
+<div class="card">
+<h2>聊天室首頁</h2>
+<p>你好，<b id="myname"></b>！</p>
+<p class="small">目前是介面測試版，尚未連接多人伺服器。</p>
+</div>
+
+<div class="card">
+<h3>💬 公開聊天室</h3>
+<div id="messages">
+<div class="message">歡迎來到多人聊天室！</div>
+</div>
+<div class="row">
+<input id="message" placeholder="輸入訊息...">
+<button onclick="sendMessage()">傳送</button>
+</div>
+</div>
+
+<div class="card">
+<h3>👥 好友系統</h3>
+<input id="friend" placeholder="輸入好友暱稱">
+<button onclick="addFriend()">新增好友</button>
+<div id="friends"></div>
+</div>
+
+<div class="card">
+<h3>🔒 個人帳戶</h3>
+<p>密碼修改功能將在接上安全帳戶系統後啟用。</p>
+</div>
+
+<button onclick="logout()">登出</button>
+</div>
+</div>
+
+<script>
+let username="";
+
+function enterChat(){
+ const name=document.getElementById("nickname").value.trim();
+ if(!name){
+  alert("請輸入暱稱！");
+  return;
+ }
+ username=name;
+ document.getElementById("myname").textContent=name;
+ document.getElementById("login").style.display="none";
+ document.getElementById("chat").style.display="block";
+}
+
+function sendMessage(){
+ const input=document.getElementById("message");
+ const value=input.value.trim();
+ if(!value)return;
+
+ const div=document.createElement("div");
+ div.className="message";
+ const b=document.createElement("b");
+ b.textContent=username+"：";
+ const span=document.createElement("span");
+ span.textContent=value;
+ div.append(b,document.createElement("br"),span);
+ document.getElementById("messages").appendChild(div);
+ input.value="";
+ document.getElementById("messages").scrollTop=
+ document.getElementById("messages").scrollHeight;
+}
+
+function addFriend(){
+ const name=document.getElementById("friend").value.trim();
+ if(!name)return;
+ const div=document.createElement("div");
+ div.className="message";
+ div.textContent="好友邀請（測試）："+name;
+ document.getElementById("friends").appendChild(div);
+ document.getElementById("friend").value="";
+}
+
+function logout(){
+ location.reload();
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+</script>
+
+</body>
+</html>
