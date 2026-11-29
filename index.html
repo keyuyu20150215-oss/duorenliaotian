@@ -1,181 +1,294 @@
-
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>多人聊天室</title>
+<title>多人聊天世界</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#101827;
- color:white;
+body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;background:#212121;color:#eee}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;height:100dvh;overflow:hidden}
+.sidebar{width:270px;background:#171717;padding:15px;display:flex;flex-direction:column;gap:12px;transition:.2s;flex-shrink:0}
+.sidebar.hidden{display:none}
+.brand{font-size:21px;font-weight:bold;padding:12px}
+.menu-btn,.side-btn{background:transparent;color:#eee;border:0;border-radius:10px;padding:13px;text-align:left;width:100%}
+.menu-btn:hover,.side-btn:hover{background:#303030}
+.side-title{font-size:12px;color:#999;margin:12px 8px 0}
+.profile{margin-top:auto;border-top:1px solid #444;padding-top:12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;display:flex;align-items:center;padding:0 15px;gap:12px;border-bottom:1px solid #383838}
+.topbar button{background:none;color:white;border:0;font-size:22px}
+.top-title{font-weight:bold}
+.content{flex:1;overflow:auto;padding:20px}
+.welcome{text-align:center;margin:30px auto 25px;max-width:600px}
+.welcome h1{font-size:27px}
+.welcome p{color:#aaa}
+.messages{max-width:800px;margin:auto;display:flex;flex-direction:column;gap:14px}
+.msg{background:#303030;border-radius:13px;padding:12px 15px;max-width:90%;align-self:flex-start;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:#3c5368}
+.msg-name{font-size:12px;color:#b8c9d8;margin-bottom:5px}
+.msg img{max-width:220px;max-height:220px;border-radius:9px;display:block;margin-top:8px}
+.composer-wrap{padding:12px 16px 20px}
+.composer{max-width:850px;margin:auto;background:#303030;border:1px solid #555;border-radius:20px;padding:10px;display:flex;align-items:center;gap:8px}
+.composer input[type=text]{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;padding:10px}
+.composer button{border:0;background:#eee;color:#222;border-radius:50%;width:40px;height:40px;font-size:18px}
+.upload{font-size:22px;cursor:pointer;padding:5px}
+.upload input{display:none}
+.page{display:none}
+.page.active{display:block}
+.panel{max-width:650px;margin:35px auto;background:#303030;padding:22px;border-radius:15px}
+.panel h2{margin-top:0}
+.panel input{width:100%;padding:12px;border-radius:9px;border:1px solid #666;background:#222;color:white;margin:8px 0}
+.action{background:#eee;color:#222;border:0;padding:11px 17px;border-radius:9px;margin-top:8px}
+.muted{color:#aaa;font-size:13px}
+.empty{text-align:center;color:#aaa;padding:40px 10px}
+@media(max-width:650px){
+.sidebar{position:absolute;z-index:5;top:0;bottom:0;left:0;box-shadow:5px 0 20px #0008}
+.sidebar.hidden{display:none}
+.content{padding:12px}
+.welcome h1{font-size:23px}
 }
-header{
- padding:20px;
- background:#18243a;
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
-header h2{margin:0;color:#70b7ff}
-.container{
- max-width:850px;
- margin:25px auto;
- padding:15px;
-}
-.card{
- background:#1c2940;
- padding:20px;
- border-radius:15px;
- margin-bottom:18px;
-}
-input{
- width:100%;
- padding:13px;
- border:1px solid #53647e;
- border-radius:9px;
- background:#101827;
- color:white;
- margin:8px 0;
- font-size:16px;
-}
-button{
- padding:12px 18px;
- border:0;
- border-radius:9px;
- background:#3288ed;
- color:white;
- font-size:15px;
- cursor:pointer;
-}
-button:hover{background:#1767c5}
-#chat{
- display:none;
-}
-#messages{
- height:300px;
- overflow-y:auto;
- background:#101827;
- padding:12px;
- border-radius:10px;
- margin:15px 0;
-}
-.message{
- background:#263b59;
- padding:10px;
- border-radius:10px;
- margin:8px 0;
- overflow-wrap:anywhere;
-}
-.small{color:#aabbd2;font-size:13px}
-.row{display:flex;gap:8px}
-.row input{flex:1;min-width:0}
 </style>
 </head>
 <body>
+<div class="app">
 
-<header>
-<h2>💬 多人聊天室</h2>
-<span>聊天平台 v1</span>
-</header>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">💬 多人聊天世界</div>
+  <button class="side-btn" onclick="showPage('home')">🏠 首頁／公開聊天室</button>
+  <button class="side-btn" onclick="showPage('friends')">👥 我的好友</button>
+  <button class="side-btn" onclick="showPage('addfriend')">➕ 加入好友</button>
+  <button class="side-btn" onclick="showPage('groups')">👨‍👩‍👧 群組</button>
+  <button class="side-btn" onclick="showPage('photos')">📷 相片</button>
+  <div class="side-title">帳號與設定</div>
+  <button class="side-btn" onclick="showPage('account')">⚙️ 個人設定</button>
+  <button class="side-btn" onclick="logout()">🚪 登出</button>
+  <div class="profile">
+    <div id="profileName">👤 訪客</div>
+    <div class="muted">多人聊天世界</div>
+  </div>
+</aside>
 
-<div class="container">
+<main class="main">
+  <header class="topbar">
+    <button onclick="toggleSidebar()">☰</button>
+    <div class="top-title" id="pageTitle">公開聊天室</div>
+    <div style="margin-left:auto">
+      <button onclick="showPage('home')" title="首頁">＋</button>
+    </div>
+  </header>
 
-<div class="card" id="login">
-<h2>歡迎加入聊天室！</h2>
-<p>請輸入你的聊天暱稱</p>
-<input id="nickname" placeholder="輸入暱稱">
-<button onclick="enterChat()">進入聊天室</button>
-</div>
+  <section class="content">
+    <div class="page active" id="home">
+      <div class="welcome">
+        <h1>🌏 大家一起聊天</h1>
+        <p>這裡是所有使用者共用的公開聊天室</p>
+      </div>
+      <div class="messages" id="messages">
+        <div class="empty" id="emptyMessage">
+          歡迎來到多人聊天世界！<br>
+          送出第一則訊息吧。
+        </div>
+      </div>
+    </div>
 
-<div id="chat">
-<div class="card">
-<h2>聊天室首頁</h2>
-<p>你好，<b id="myname"></b>！</p>
-<p class="small">目前是介面測試版，尚未連接多人伺服器。</p>
-</div>
+    <div class="page" id="friends">
+      <div class="panel">
+        <h2>👥 我的好友</h2>
+        <div id="friendList" class="empty">目前還沒有好友。</div>
+      </div>
+    </div>
 
-<div class="card">
-<h3>💬 公開聊天室</h3>
-<div id="messages">
-<div class="message">歡迎來到多人聊天室！</div>
-</div>
-<div class="row">
-<input id="message" placeholder="輸入訊息...">
-<button onclick="sendMessage()">傳送</button>
-</div>
-</div>
+    <div class="page" id="addfriend">
+      <div class="panel">
+        <h2>➕ 加入好友</h2>
+        <p class="muted">輸入朋友在網站上的公開名稱。</p>
+        <input id="friendInput" placeholder="朋友的公開名稱">
+        <button class="action" onclick="addFriend()">送出好友邀請</button>
+        <p class="muted" id="friendResult"></p>
+      </div>
+    </div>
 
-<div class="card">
-<h3>👥 好友系統</h3>
-<input id="friend" placeholder="輸入好友暱稱">
-<button onclick="addFriend()">新增好友</button>
-<div id="friends"></div>
-</div>
+    <div class="page" id="groups">
+      <div class="panel">
+        <h2>👨‍👩‍👧 群組</h2>
+        <input id="groupInput" placeholder="輸入新群組名稱">
+        <button class="action" onclick="createGroup()">建立群組</button>
+        <div id="groupList" class="empty">目前還沒有群組。</div>
+      </div>
+    </div>
 
-<div class="card">
-<h3>🔒 個人帳戶</h3>
-<p>密碼修改功能將在接上安全帳戶系統後啟用。</p>
-</div>
+    <div class="page" id="photos">
+      <div class="panel">
+        <h2>📷 相片</h2>
+        <p>選擇手機中的照片預覽。</p>
+        <input type="file" accept="image/*" capture="environment" id="photoPicker">
+        <div id="photoPreview"></div>
+      </div>
+    </div>
 
-<button onclick="logout()">登出</button>
-</div>
+    <div class="page" id="account">
+      <div class="panel">
+        <h2>⚙️ 個人設定</h2>
+        <p class="muted">設定大家看到的公開名稱。</p>
+        <input id="nameInput" placeholder="輸入你的名稱">
+        <button class="action" onclick="saveName()">儲存名稱</button>
+        <p class="muted" id="nameResult"></p>
+        <hr style="border-color:#555;margin:22px 0">
+        <h3>好友備註</h3>
+        <p class="muted">好友備註只應該由你自己看到，不會改變對方的公開名稱。此功能之後接上帳號資料庫。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="composer-wrap" id="composerWrap">
+    <div class="composer">
+      <label class="upload" title="選擇照片">
+        ＋
+        <input type="file" accept="image/*" id="messagePhoto">
+      </label>
+      <input type="text" id="messageInput" placeholder="傳送公開訊息……">
+      <button onclick="sendMessage()">➤</button>
+    </div>
+    <div class="muted" style="text-align:center;margin-top:9px">
+      公開聊天室：所有加入者都能看到訊息
+    </div>
+  </div>
+</main>
 </div>
 
 <script>
-let username="";
+let nickname=localStorage.getItem("chatNickname")||"訪客";
+let friends=JSON.parse(localStorage.getItem("chatFriends")||"[]");
+let groups=JSON.parse(localStorage.getItem("chatGroups")||"[]");
 
-function enterChat(){
- const name=document.getElementById("nickname").value.trim();
- if(!name){
-  alert("請輸入暱稱！");
-  return;
- }
- username=name;
- document.getElementById("myname").textContent=name;
- document.getElementById("login").style.display="none";
- document.getElementById("chat").style.display="block";
+const titles={
+ home:"公開聊天室",
+ friends:"我的好友",
+ addfriend:"加入好友",
+ groups:"群組",
+ photos:"相片",
+ account:"個人設定"
+};
+
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("hidden");
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.getElementById("pageTitle").textContent=titles[id];
+ document.getElementById("composerWrap").style.display=id==="home"?"block":"none";
+ if(innerWidth<=650) document.getElementById("sidebar").classList.add("hidden");
+}
+
+function saveName(){
+ const value=document.getElementById("nameInput").value.trim();
+ if(!value){document.getElementById("nameResult").textContent="請輸入名稱";return;}
+ nickname=value;
+ localStorage.setItem("chatNickname",nickname);
+ updateProfile();
+ document.getElementById("nameResult").textContent="名稱已儲存！";
+}
+
+function updateProfile(){
+ document.getElementById("profileName").textContent="👤 "+nickname;
+ document.getElementById("nameInput").value=nickname==="訪客"?"":nickname;
 }
 
 function sendMessage(){
- const input=document.getElementById("message");
- const value=input.value.trim();
- if(!value)return;
+ const input=document.getElementById("messageInput");
+ const photo=document.getElementById("messagePhoto");
+ const text=input.value.trim();
+ const file=photo.files[0];
+ if(!text&&!file)return;
 
- const div=document.createElement("div");
- div.className="message";
- const b=document.createElement("b");
- b.textContent=username+"：";
- const span=document.createElement("span");
- span.textContent=value;
- div.append(b,document.createElement("br"),span);
- document.getElementById("messages").appendChild(div);
+ const empty=document.getElementById("emptyMessage");
+ if(empty)empty.remove();
+
+ const msg=document.createElement("div");
+ msg.className="msg me";
+
+ const name=document.createElement("div");
+ name.className="msg-name";
+ name.textContent=nickname;
+ msg.appendChild(name);
+
+ if(text){
+  const content=document.createElement("div");
+  content.textContent=text;
+  msg.appendChild(content);
+ }
+
+ if(file){
+  const img=document.createElement("img");
+  img.src=URL.createObjectURL(file);
+  msg.appendChild(img);
+ }
+
+ document.getElementById("messages").appendChild(msg);
  input.value="";
+ photo.value="";
  document.getElementById("messages").scrollTop=
  document.getElementById("messages").scrollHeight;
 }
 
+document.getElementById("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
 function addFriend(){
- const name=document.getElementById("friend").value.trim();
- if(!name)return;
- const div=document.createElement("div");
- div.className="message";
- div.textContent="好友邀請（測試）："+name;
- document.getElementById("friends").appendChild(div);
- document.getElementById("friend").value="";
+ const value=document.getElementById("friendInput").value.trim();
+ if(!value)return;
+ document.getElementById("friendResult").textContent=
+ "已建立本機邀請紀錄。真正送出邀請需要連接多人伺服器。";
+}
+
+function createGroup(){
+ const value=document.getElementById("groupInput").value.trim();
+ if(!value)return;
+ groups.push(value);
+ localStorage.setItem("chatGroups",JSON.stringify(groups));
+ renderGroups();
+ document.getElementById("groupInput").value="";
+}
+
+function renderGroups(){
+ const area=document.getElementById("groupList");
+ area.innerHTML="";
+ if(!groups.length){area.textContent="目前還沒有群組。";return;}
+ groups.forEach(g=>{
+  const row=document.createElement("p");
+  row.textContent="👥 "+g;
+  area.appendChild(row);
+ });
 }
 
 function logout(){
- location.reload();
+ nickname="訪客";
+ localStorage.setItem("chatNickname",nickname);
+ updateProfile();
+ showPage("account");
 }
 
-document.getElementById("message").addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
+document.getElementById("photoPicker").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ const img=document.createElement("img");
+ img.src=URL.createObjectURL(file);
+ img.style.maxWidth="100%";
+ img.style.borderRadius="12px";
+ const area=document.getElementById("photoPreview");
+ area.innerHTML="";
+ area.appendChild(img);
 });
-</script>
 
+updateProfile();
+renderGroups();
+if(innerWidth<=650)document.getElementById("sidebar").classList.add("hidden");
+</script>
 </body>
 </html>
